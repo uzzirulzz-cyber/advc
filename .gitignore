@@ -52,3 +52,13 @@ prompt
 server.log
 # Skills directory
 /skills/
+
+# Local DB and runtime artifacts
+db/*.db
+db/*.db-journal
+.zscripts/dev.pid
+.zscripts/dev.log
+.zscripts/*.log
+
+# Deliverable artifacts (kept locally in download/, not in source control)
+/download/
