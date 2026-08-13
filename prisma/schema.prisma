@@ -1,32 +1,340 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Brock Exchange — Prisma schema (Neon Postgres)
+// Learn more: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
 }
+
+// ============ Users & Auth ============
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(cuid())
+  email           String   @unique
+  emailVerified   Boolean  @default(false)
+  phone           String?
+  phoneVerified   Boolean  @default(false)
+  name            String?
+  country         String?
+  passwordHash    String?
+  twoFactorSecret String?
+  twoFactorEnabled Boolean @default(false)
+  tier            String   @default("Bronze") // Bronze | Silver | Gold | Platinum
+  invitationCode  String   @unique
+  referredById    String?
+  avatarColor     String   @default("#f7b500")
+  status          String   @default("active") // active | frozen | suspended
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  referredBy      User?    @relation("Referrals", fields: [referredById], references: [id])
+  referrals       User[]   @relation("Referrals")
+  kyc             KycVerification?
+  wallets         Wallet[]
+  orders          Order[]
+  binaryTrades    BinaryTrade[]
+  transactions    Transaction[]
+  notifications   Notification[]
+  rewardPoints    RewardPoints?
+  sessions        Session[]
+
+  @@index([referredById])
+  @@index([status])
 }
 
-model Post {
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  userAgent    String?
+  ipAddress    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  revokedAt    DateTime?
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ============ KYC ============
+
+model KycVerification {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  level           String   @default("unverified") // unverified | tier1 | tier2 | tier3
+  emailVerified   Boolean  @default(false)
+  phoneVerified   Boolean  @default(false)
+  identityVerified Boolean @default(false)
+  addressVerified Boolean  @default(false)
+  selfieVerified  Boolean  @default(false)
+  documentType    String?  // passport | drivers_license | national_id
+  documentNumber  String?
+  submittedAt     DateTime?
+  reviewedAt      DateTime?
+  reviewedBy      String?  // staff user id
+  rejectionReason String?
+  dailyLimitUsd   Decimal  @default(10000) @db.Decimal(18, 2)
+  monthlyLimitUsd Decimal  @default(50000) @db.Decimal(18, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([level])
+}
+
+// ============ Assets & Markets ============
+
+model Asset {
+  id          String   @id @default(cuid())
+  symbol      String   @unique // BTC, ETH, ...
+  name        String   // Bitcoin, Ethereum, ...
+  network     String   // Bitcoin, Ethereum (ERC-20), ...
+  color       String   // brand color hex
+  icon        String   // single glyph
+  type        String   // currency | smart_contract | stablecoin | meme | defi
+  decimals    Int      @default(8)
+  supply      String?
+  featured    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  wallets     Wallet[]
+  orders      Order[]
+  binaryTrades BinaryTrade[]
+  transactions Transaction[]
+  priceTicks  PriceTick[]
+
+  @@index([type])
+  @@index([featured])
+}
+
+// Historical price ticks — useful for analytics and audit
+model PriceTick {
+  id          BigInt   @id @default(autoincrement())
+  assetId     String
+  symbol      String
+  price       Decimal  @db.Decimal(24, 8)
+  prevPrice   Decimal  @db.Decimal(24, 8)
+  change24h   Decimal  @db.Decimal(10, 4)
+  high24h     Decimal  @db.Decimal(24, 8)
+  low24h      Decimal  @db.Decimal(24, 8)
+  volume24h   Decimal  @db.Decimal(24, 8)
+  marketCap   Decimal  @db.Decimal(24, 8)
+  capturedAt  DateTime @default(now())
+
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, capturedAt])
+  @@index([symbol])
+}
+
+// ============ Wallets & Balances ============
+
+model Wallet {
+  id           String   @id @default(cuid())
+  userId       String
+  assetId      String
+  symbol       String
+  total        Decimal  @default(0) @db.Decimal(24, 8)
+  available    Decimal  @default(0) @db.Decimal(24, 8)
+  lockedInOrder Decimal @default(0) @db.Decimal(24, 8)
+  avgCostUsd   Decimal  @default(0) @db.Decimal(24, 8) // average buy price in USD
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset        Asset    @relation(fields: [assetId], references: [id])
+
+  @@unique([userId, assetId])
+  @@index([userId])
+  @@index([assetId])
+}
+
+// ============ Spot Orders ============
+
+model Order {
+  id           String   @id @default(cuid())
+  userId       String
+  assetId      String
+  symbol       String
+  side         String   // buy | sell
+  type         String   // limit | market | stop
+  status       String   @default("open") // open | partial | filled | cancelled | rejected
+  price        Decimal? @db.Decimal(24, 8) // null for market orders
+  avgFillPrice Decimal? @db.Decimal(24, 8)
+  amount       Decimal  @db.Decimal(24, 8) // base asset amount
+  filled       Decimal  @default(0) @db.Decimal(24, 8)
+  totalUsd     Decimal  @db.Decimal(24, 8)
+  feeUsd       Decimal  @default(0) @db.Decimal(24, 8)
+  expiresAt    DateTime?
+  placedAt     DateTime @default(now())
+  filledAt     DateTime?
+  cancelledAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset        Asset    @relation(fields: [assetId], references: [id])
+
+  @@index([userId, status])
+  @@index([symbol, status])
+  @@index([placedAt])
+}
+
+// ============ Binary Options ============
+
+model BinaryTrade {
+  id           String   @id @default(cuid())
+  userId       String
+  assetId      String
+  pair         String   // BTC-USDT
+  direction    String   // up | down
+  stakeUsd     Decimal  @db.Decimal(18, 2)
+  payoutUsd    Decimal  @db.Decimal(18, 2)
+  multiplier   Decimal  @db.Decimal(8, 2)
+  durationSec  Int
+  entryPrice   Decimal  @db.Decimal(24, 8)
+  exitPrice    Decimal? @db.Decimal(24, 8)
+  result       String   @default("pending") // pending | win | lose
+  status       String   @default("active") // active | settled
+  placedAt     DateTime @default(now())
+  expiresAt    DateTime
+  settledAt    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset        Asset    @relation(fields: [assetId], references: [id])
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@index([pair])
+}
+
+// ============ Transactions (deposits/withdrawals/etc) ============
+
+model Transaction {
+  id           String   @id @default(cuid())
+  userId       String
+  type         String   // deposit | withdraw | trade_buy | trade_sell | binary_win | binary_loss | kyc | fee | referral_bonus
+  assetId      String?
+  symbol       String?  // denormalized for display
+  amount       Decimal  @default(0) @db.Decimal(24, 8)
+  usdValue     Decimal  @default(0) @db.Decimal(18, 2)
+  status       String   @default("pending") // pending | completed | failed | cancelled
+  txHash       String?
+  network      String?
+  fromAddress  String?
+  toAddress    String?
+  memo         String?
+  feeUsd       Decimal  @default(0) @db.Decimal(18, 2)
+  initiatedAt  DateTime @default(now())
+  completedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset        Asset?   @relation(fields: [assetId], references: [id])
+
+  @@index([userId, status])
+  @@index([type, status])
+  @@index([txHash])
+  @@index([initiatedAt])
+}
+
+// ============ Notifications ============
+
+model Notification {
   id        String   @id @default(cuid())
+  userId    String
+  type      String   // deposit | withdraw | trade | binary | kyc | system | price
   title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  body      String
+  read      Boolean  @default(false)
+  link      String?
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  readAt    DateTime?
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+// ============ Rewards ============
+
+model RewardPoints {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  points       Int      @default(0)
+  totalEarned  Int      @default(0)
+  tier         String   @default("Bronze")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RewardRedemption {
+  id          String   @id @default(cuid())
+  userId      String
+  rewardKey   String
+  label       String
+  pointsSpent Int
+  payoutUsd   Decimal  @default(0) @db.Decimal(18, 2)
+  status      String   @default("pending") // pending | completed | failed
+  redeemedAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ============ Staff / Admin (for future portal) ============
+
+model StaffUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  role         String   @default("support") // support | admin | super_admin
+  passwordHash String?
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([role])
+}
+
+model SupportThread {
+  id         String   @id @default(cuid())
+  userId     String
+  staffId    String?
+  subject    String?
+  status     String   @default("open") // open | pending | closed
+  messages   SupportMessage[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, status])
+}
+
+model SupportMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  sender    String   // user | agent | system
+  body      String
+  sentAt    DateTime @default(now())
+
+  thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, sentAt])
 }

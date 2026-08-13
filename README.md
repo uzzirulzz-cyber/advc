@@ -83,6 +83,15 @@ src/
 # Install dependencies
 bun install
 
+# Configure environment
+cp .env.example .env  # then edit DATABASE_URL with your Neon/Postgres connection string
+
+# Push schema to database
+bun run db:push
+
+# (Optional) Seed demo data
+bun run db:seed
+
 # Start dev server (port 3000)
 bun run dev
 
@@ -90,9 +99,54 @@ bun run dev
 bun run lint
 ```
 
-## Mock Data
+## Database
 
-All prices, balances, transactions, and trades are mock data generated client-side by the price engine. No real cryptocurrency is traded. The platform is a UI/UX demonstration.
+Brock Exchange runs on **PostgreSQL** (tested with [Neon](https://neon.tech) serverless Postgres) via Prisma ORM.
+
+### Schema Overview
+
+15 tables modeling a complete crypto exchange:
+
+| Domain | Tables | Purpose |
+|--------|--------|---------|
+| Auth | `User`, `Session` | Users, sessions, referrals, tiers |
+| Compliance | `KycVerification` | KYC tiers with daily/monthly limits |
+| Markets | `Asset`, `PriceTick` | Asset catalog + historical price ticks |
+| Wallet | `Wallet` | Per-user per-asset balances (total / available / locked) |
+| Trading | `Order` | Spot orders (limit/market, buy/sell, with fill tracking) |
+| Binary | `BinaryTrade` | Binary options with countdown settlement |
+| Ledger | `Transaction` | Deposits, withdrawals, trades, fees — full audit trail |
+| Engagement | `Notification`, `RewardPoints`, `RewardRedemption` | User notifications + rewards program |
+| Support | `StaffUser`, `SupportThread`, `SupportMessage` | Staff portal + live chat |
+
+### Database Scripts
+
+```bash
+bun run db:push     # Apply schema changes to Neon
+bun run db:generate # Regenerate Prisma client
+bun run db:seed     # Seed demo user (Alex Morgan) + assets + orders + history
+bun run db:check    # Verify connection + list tables
+bun run db:reset    # Drop and recreate (migrate-based)
+bun run db:migrate  # Create a new migration
+```
+
+### Seed Data
+
+Running `bun run db:seed` populates the database with:
+- 16 crypto assets (BTC, ETH, SOL, AVAX, BNB, XRP, ADA, DOGE, LINK, MATIC, DOT, LTC, UNI, ATOM, USDT, USDC)
+- 1 demo user (Alex Morgan, Gold Trader, KYC Tier 2 verified)
+- 7 wallets mirroring the UI portfolio ($52,847 total balance)
+- 3 sample orders (1 open, 1 partial, 1 filled)
+- 5 binary options trades (history)
+- 10 transactions (deposits, withdrawals, trades, binary results)
+- 6 notifications
+- 8,420 reward points
+- 1 staff user
+- 30 BTC price ticks
+
+## Mock Data Notice
+
+The live UI uses a client-side price engine that simulates real-time ticks for demonstration. The seeded Postgres data is the persistent backend representation of the same portfolio/assets/history — ready to be wired into server-rendered views or API routes.
 
 ## Disclaimer
 
