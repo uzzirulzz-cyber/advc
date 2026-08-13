@@ -16,28 +16,46 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useAllQuotes, formatPrice } from "./price-engine";
-import { assets } from "./data";
-import { userProfile, notifications } from "./data";
+import { assets, notifications as mockNotifications } from "./data";
+import { useAuth } from "./auth/auth-context";
+import type { ViewKey } from "./sidebar";
 
 interface TopBarProps {
   onOpenSupport: () => void;
   onOpenNotifications: () => void;
   onToggleSidebar: () => void;
   sidebarOpen: boolean;
+  onOpenAuth: (mode: "login" | "signup") => void;
+  setView: (v: ViewKey) => void;
 }
 
-export function TopBar({ onOpenSupport, onOpenNotifications, onToggleSidebar, sidebarOpen }: TopBarProps) {
+export function TopBar({
+  onOpenSupport,
+  onOpenNotifications,
+  onToggleSidebar,
+  sidebarOpen,
+  onOpenAuth,
+  setView,
+}: TopBarProps) {
   const quotes = useAllQuotes();
+  const { user, wallet, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
-  const unread = notifications.filter((n) => !n.read).length;
+  const unread = mockNotifications.filter((n) => !n.read).length;
 
   const tickerAssets = ["BTC", "ETH", "SOL", "AVAX", "BNB", "XRP", "DOGE", "LINK", "ADA", "DOT"];
   const tickerItems = tickerAssets
     .map((s) => ({ s, q: quotes.get(s) }))
     .filter((x) => x.q);
-
-  // duplicate for seamless scroll
   const doubled = [...tickerItems, ...tickerItems];
+
+  const initials = user?.name
+    ? user.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()
+    : user?.email?.[0]?.toUpperCase() ?? "?";
+
+  const handleLogout = async () => {
+    setProfileOpen(false);
+    await logout();
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -95,25 +113,32 @@ export function TopBar({ onOpenSupport, onOpenNotifications, onToggleSidebar, si
             <span className="text-[11px] font-medium text-muted-foreground">LIVE</span>
           </div>
 
-          {/* Invitation code */}
-          <button className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors">
-            <Gift className="size-3.5" />
-            <span className="text-[11px] font-semibold">{userProfile.invitationCode}</span>
-          </button>
+          {/* Invitation code — only when logged in */}
+          {user && (
+            <button
+              onClick={() => setView("rewards")}
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors"
+            >
+              <Gift className="size-3.5" />
+              <span className="text-[11px] font-semibold">{user.invitationCode}</span>
+            </button>
+          )}
 
-          {/* Notifications */}
-          <button
-            onClick={onOpenNotifications}
-            className="relative p-2 rounded-lg hover:bg-accent/40 transition-colors"
-            aria-label="Notifications"
-          >
-            <Bell className="size-5" />
-            {unread > 0 && (
-              <span className="absolute top-1 right-1 flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold">
-                {unread}
-              </span>
-            )}
-          </button>
+          {/* Notifications — only when logged in */}
+          {user && (
+            <button
+              onClick={onOpenNotifications}
+              className="relative p-2 rounded-lg hover:bg-accent/40 transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell className="size-5" />
+              {unread > 0 && (
+                <span className="absolute top-1 right-1 flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold">
+                  {unread}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Support */}
           <button
@@ -125,74 +150,95 @@ export function TopBar({ onOpenSupport, onOpenNotifications, onToggleSidebar, si
             <span className="hidden md:inline">Support</span>
           </button>
 
-          {/* Profile */}
-          <div className="relative">
-            <button
-              onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-2 p-1 pr-2 rounded-lg hover:bg-accent/40 transition-colors"
-            >
-              <div
-                className="size-7 rounded-full flex items-center justify-center text-xs font-bold text-black"
-                style={{ background: userProfile.avatarColor }}
+          {/* Auth area */}
+          {!user ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => onOpenAuth("login")}
+                className="px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
               >
-                AM
-              </div>
-              <div className="hidden md:block leading-tight text-left">
-                <div className="text-[12px] font-medium">{userProfile.name}</div>
-                <div className="text-[10px] text-amber-400">{userProfile.tier}</div>
-              </div>
-              <ChevronDown className="size-3.5 text-muted-foreground hidden md:block" />
-            </button>
+                Sign In
+              </button>
+              <button
+                onClick={() => onOpenAuth("signup")}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-sm font-semibold transition-colors"
+              >
+                Sign Up
+              </button>
+            </div>
+          ) : (
+            <div className="relative">
+              <button
+                onClick={() => setProfileOpen((v) => !v)}
+                className="flex items-center gap-2 p-1 pr-2 rounded-lg hover:bg-accent/40 transition-colors"
+              >
+                <div
+                  className="size-7 rounded-full flex items-center justify-center text-xs font-bold text-black"
+                  style={{ background: user.avatarColor }}
+                >
+                  {initials}
+                </div>
+                <div className="hidden md:block leading-tight text-left">
+                  <div className="text-[12px] font-medium">{user.name || user.email}</div>
+                  <div className="text-[10px] text-amber-400">{user.tier}</div>
+                </div>
+                <ChevronDown className="size-3.5 text-muted-foreground hidden md:block" />
+              </button>
 
-            <AnimatePresence>
-              {profileOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setProfileOpen(false)} />
-                  <motion.div
-                    initial={{ opacity: 0, y: -4, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-12 z-50 w-64 x-panel-elevated rounded-xl overflow-hidden"
-                  >
-                    <div className="p-3 border-b border-border/60">
-                      <div className="text-sm font-semibold">{userProfile.name}</div>
-                      <div className="text-[11px] text-muted-foreground">{userProfile.email}</div>
-                      <div className="mt-2 flex items-center gap-2">
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">
-                          {userProfile.tier}
-                        </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 font-semibold flex items-center gap-1">
-                          <Shield className="size-2.5" /> KYC Verified
-                        </span>
+              <AnimatePresence>
+                {profileOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setProfileOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-12 z-50 w-64 x-panel-elevated rounded-xl overflow-hidden"
+                    >
+                      <div className="p-3 border-b border-border/60">
+                        <div className="text-sm font-semibold">{user.name || "User"}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{user.email}</div>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">
+                            {user.tier}
+                          </span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 font-semibold flex items-center gap-1">
+                            <Shield className="size-2.5" /> {user.emailVerified ? "Verified" : "Active"}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="py-1">
-                      {[
-                        { icon: User, label: "My Profile" },
-                        { icon: Settings, label: "Settings" },
-                        { icon: Shield, label: "Security & 2FA" },
-                      ].map((item) => (
+                      <div className="py-1">
+                        {[
+                          { icon: User, label: "My Profile", view: "settings" as ViewKey },
+                          { icon: Settings, label: "Settings", view: "settings" as ViewKey },
+                          { icon: Shield, label: "Security & 2FA", view: "settings" as ViewKey },
+                        ].map((item) => (
+                          <button
+                            key={item.label}
+                            onClick={() => { setView(item.view); setProfileOpen(false); }}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-accent/40 transition-colors"
+                          >
+                            <item.icon className="size-4 text-muted-foreground" />
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="border-t border-border/60 py-1">
                         <button
-                          key={item.label}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-accent/40 transition-colors"
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
                         >
-                          <item.icon className="size-4 text-muted-foreground" />
-                          {item.label}
+                          <LogOut className="size-4" />
+                          Log Out
                         </button>
-                      ))}
-                    </div>
-                    <div className="border-t border-border/60 py-1">
-                      <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors">
-                        <LogOut className="size-4" />
-                        Log Out
-                      </button>
-                    </div>
-                  </motion.div>
-                </>
-              )}
-            </AnimatePresence>
-          </div>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
       </div>
 

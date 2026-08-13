@@ -1,10 +1,16 @@
 "use client";
 
-import { Shield, Bell, Lock, Mail, Smartphone, Globe, Eye, Key, Fingerprint, AlertTriangle, Check } from "lucide-react";
+import { Shield, Bell, Lock, Mail, Smartphone, Globe, Eye, Key, Fingerprint, AlertTriangle, Check, LogIn, Loader2, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
-import { userProfile, kycStatus } from "../data";
+import { kycStatus } from "../data";
+import { useAuth } from "../auth/auth-context";
 
-export function SettingsView() {
+interface SettingsViewProps {
+  onOpenAuth: (mode: "login" | "signup") => void;
+}
+
+export function SettingsView({ onOpenAuth }: SettingsViewProps) {
+  const { user, loading, refresh } = useAuth();
   const [twoFA, setTwoFA] = useState(true);
   const [emailNotif, setEmailNotif] = useState(true);
   const [pushNotif, setPushNotif] = useState(true);
@@ -12,6 +18,127 @@ export function SettingsView() {
   const [priceAlerts, setPriceAlerts] = useState(true);
   const [hideBalance, setHideBalance] = useState(false);
   const [antiPhishing, setAntiPhishing] = useState(false);
+
+  // Profile edit state
+  const [editName, setEditName] = useState("");
+  const [editCountry, setEditCountry] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // Password change state
+  const [currentPw, setCurrentPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwMsg, setPwMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // Sync edit fields when user loads
+  const startEdit = () => {
+    setEditName(user?.name ?? "");
+    setEditCountry(user?.country ?? "");
+    setEditing(true);
+    setProfileMsg(null);
+  };
+
+  const saveProfile = async () => {
+    setSavingProfile(true);
+    setProfileMsg(null);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName, country: editCountry }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setProfileMsg({ type: "err", text: data.error ?? "Failed to save." });
+      } else {
+        await refresh();
+        setEditing(false);
+        setProfileMsg({ type: "ok", text: "Profile updated successfully." });
+      }
+    } catch {
+      setProfileMsg({ type: "err", text: "Network error." });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const changePassword = async () => {
+    setPwMsg(null);
+    if (newPw.length < 8) {
+      setPwMsg({ type: "err", text: "New password must be at least 8 characters." });
+      return;
+    }
+    setChangingPw(true);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPwMsg({ type: "err", text: data.error ?? "Failed to change password." });
+      } else {
+        setPwMsg({ type: "ok", text: "Password changed successfully." });
+        setCurrentPw("");
+        setNewPw("");
+      }
+    } catch {
+      setPwMsg({ type: "err", text: "Network error." });
+    } finally {
+      setChangingPw(false);
+    }
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="size-6 animate-spin text-amber-400" />
+      </div>
+    );
+  }
+
+  // Not logged in — show sign-in gate
+  if (!user) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+          <p className="text-xs text-muted-foreground mt-1">Manage your account, security, and preferences</p>
+        </div>
+        <div className="x-panel rounded-2xl p-10 text-center">
+          <div className="size-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-4">
+            <Lock className="size-7 text-amber-400" />
+          </div>
+          <h2 className="text-lg font-semibold">Sign in to manage your settings</h2>
+          <p className="text-sm text-muted-foreground mt-1 mb-4 max-w-md mx-auto">
+            You need an account to customize your profile, security settings, and notification preferences.
+          </p>
+          <div className="flex gap-2 justify-center">
+            <button
+              onClick={() => onOpenAuth("login")}
+              className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-semibold text-sm flex items-center gap-2 transition-colors"
+            >
+              <LogIn className="size-4" /> Sign In
+            </button>
+            <button
+              onClick={() => onOpenAuth("signup")}
+              className="px-5 py-2.5 rounded-lg bg-card/60 border border-border/60 hover:bg-accent/40 text-sm font-medium transition-colors"
+            >
+              Create Account
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const memberSince = new Date(user.createdAt).toLocaleDateString("en-US", {
+    year: "numeric", month: "long", day: "numeric",
+  });
 
   return (
     <div className="space-y-4">
@@ -23,16 +150,78 @@ export function SettingsView() {
       <div className="grid lg:grid-cols-2 gap-4">
         {/* Profile */}
         <div className="x-panel rounded-2xl p-4">
-          <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
-            <Mail className="size-4 text-amber-400" /> Account Profile
-          </h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <Mail className="size-4 text-amber-400" /> Account Profile
+            </h2>
+            {!editing && (
+              <button
+                onClick={startEdit}
+                className="text-[11px] text-amber-400 hover:text-amber-300 font-medium"
+              >
+                Edit
+              </button>
+            )}
+          </div>
+
+          {profileMsg && (
+            <div className={`mb-3 p-2 rounded text-xs flex items-center gap-1.5 ${
+              profileMsg.type === "ok" ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"
+            }`}>
+              {profileMsg.type === "ok" ? <CheckCircle2 className="size-3.5" /> : <AlertTriangle className="size-3.5" />}
+              {profileMsg.text}
+            </div>
+          )}
+
           <div className="space-y-3">
-            <Field label="Full Name" value={userProfile.name} />
-            <Field label="Email Address" value={userProfile.email} />
-            <Field label="Country" value={userProfile.country} icon={Globe} />
-            <Field label="Member Since" value={userProfile.joined} />
-            <Field label="Account Tier" value={userProfile.tier} badge />
-            <Field label="KYC Status" value={kycStatus.level} success />
+            {editing ? (
+              <>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">Full Name</label>
+                  <input
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Your name"
+                    className="mt-1 w-full h-9 px-3 rounded-lg bg-card/60 border border-border/60 text-sm focus:outline-none focus:border-amber-500/50"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">Country</label>
+                  <input
+                    value={editCountry}
+                    onChange={(e) => setEditCountry(e.target.value)}
+                    placeholder="Your country"
+                    className="mt-1 w-full h-9 px-3 rounded-lg bg-card/60 border border-border/60 text-sm focus:outline-none focus:border-amber-500/50"
+                  />
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={saveProfile}
+                    disabled={savingProfile}
+                    className="flex-1 h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  >
+                    {savingProfile ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                    Save Changes
+                  </button>
+                  <button
+                    onClick={() => { setEditing(false); setProfileMsg(null); }}
+                    className="px-4 h-9 rounded-lg bg-card/60 border border-border/60 text-xs font-medium hover:bg-accent/40"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Field label="Full Name" value={user.name || "Not set"} />
+                <Field label="Email Address" value={user.email} />
+                <Field label="Country" value={user.country || "Not set"} icon={Globe} />
+                <Field label="Member Since" value={memberSince} />
+                <Field label="Account Tier" value={user.tier} badge />
+                <Field label="Invitation Code" value={user.invitationCode} />
+                <Field label="Email Verified" value={user.emailVerified ? "Verified" : "Pending"} success={user.emailVerified} />
+              </>
+            )}
           </div>
         </div>
 
@@ -71,22 +260,51 @@ export function SettingsView() {
               onChange={setHideBalance}
             />
             <div className="pt-2 border-t border-border/40 space-y-2">
-              <button className="w-full flex items-center justify-between p-2.5 rounded-lg bg-card/40 border border-border/40 hover:border-amber-500/30 transition-colors text-left">
-                <div className="flex items-center gap-2.5">
+              {/* Change password form */}
+              <div className="p-3 rounded-lg bg-card/40 border border-border/40 space-y-2">
+                <div className="flex items-center gap-2">
                   <Key className="size-4 text-muted-foreground" />
-                  <div>
-                    <div className="text-sm font-medium">Change Password</div>
-                    <div className="text-[10px] text-muted-foreground">Last changed 30 days ago</div>
-                  </div>
+                  <div className="text-sm font-medium">Change Password</div>
                 </div>
-                <span className="text-xs text-amber-400">Update →</span>
-              </button>
+                {pwMsg && (
+                  <div className={`p-1.5 rounded text-xs flex items-center gap-1.5 ${
+                    pwMsg.type === "ok" ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"
+                  }`}>
+                    {pwMsg.type === "ok" ? <CheckCircle2 className="size-3" /> : <AlertTriangle className="size-3" />}
+                    {pwMsg.text}
+                  </div>
+                )}
+                <input
+                  type="password"
+                  value={currentPw}
+                  onChange={(e) => setCurrentPw(e.target.value)}
+                  placeholder="Current password"
+                  autoComplete="current-password"
+                  className="w-full h-9 px-3 rounded-lg bg-background/60 border border-border/60 text-sm focus:outline-none focus:border-amber-500/50"
+                />
+                <input
+                  type="password"
+                  value={newPw}
+                  onChange={(e) => setNewPw(e.target.value)}
+                  placeholder="New password (min 8 characters)"
+                  autoComplete="new-password"
+                  className="w-full h-9 px-3 rounded-lg bg-background/60 border border-border/60 text-sm focus:outline-none focus:border-amber-500/50"
+                />
+                <button
+                  onClick={changePassword}
+                  disabled={changingPw || !currentPw || !newPw}
+                  className="w-full h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5"
+                >
+                  {changingPw ? <Loader2 className="size-3.5 animate-spin" /> : <Lock className="size-3.5" />}
+                  Update Password
+                </button>
+              </div>
               <button className="w-full flex items-center justify-between p-2.5 rounded-lg bg-card/40 border border-border/40 hover:border-amber-500/30 transition-colors text-left">
                 <div className="flex items-center gap-2.5">
                   <Smartphone className="size-4 text-muted-foreground" />
                   <div>
                     <div className="text-sm font-medium">Authorized Devices</div>
-                    <div className="text-[10px] text-muted-foreground">3 active sessions</div>
+                    <div className="text-[10px] text-muted-foreground">Manage active sessions</div>
                   </div>
                 </div>
                 <span className="text-xs text-amber-400">Manage →</span>

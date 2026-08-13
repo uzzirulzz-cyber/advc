@@ -18,6 +18,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useQuote, formatPrice } from "./price-engine";
 import { userProfile, platformStats } from "./data";
+import { useAuth } from "./auth/auth-context";
 
 export type ViewKey =
   | "dashboard"
@@ -35,6 +36,7 @@ interface SidebarProps {
   setView: (v: ViewKey) => void;
   open: boolean;
   onClose: () => void;
+  onOpenAuth: (mode: "login" | "signup") => void;
 }
 
 const navItems: { key: ViewKey; label: string; icon: typeof LayoutDashboard; badge?: string }[] = [
@@ -49,8 +51,9 @@ const navItems: { key: ViewKey; label: string; icon: typeof LayoutDashboard; bad
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar({ view, setView, open, onClose }: SidebarProps) {
+export function Sidebar({ view, setView, open, onClose, onOpenAuth }: SidebarProps) {
   const btcQuote = useQuote("BTC");
+  const { user, wallet, loading } = useAuth();
 
   return (
     <>
@@ -80,22 +83,51 @@ export function Sidebar({ view, setView, open, onClose }: SidebarProps) {
           </button>
         </div>
 
-        {/* Portfolio value summary */}
-        <div className="hidden md:block p-3 m-3 rounded-xl x-panel">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Total Balance
-            </span>
-            <span className="size-1.5 rounded-full bg-green-500 x-live-dot" />
+        {/* Portfolio value summary OR sign-in CTA */}
+        {loading ? (
+          <div className="hidden md:block p-3 m-3 rounded-xl x-panel">
+            <div className="h-3 w-20 bg-muted/30 rounded mb-2 x-shimmer" />
+            <div className="h-6 w-32 bg-muted/30 rounded x-shimmer" />
           </div>
-          <div className="mt-1 text-xl font-bold tabular">
-            $52,847.<span className="text-sm text-muted-foreground">32</span>
+        ) : user ? (
+          <div className="hidden md:block p-3 m-3 rounded-xl x-panel">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                Total Balance
+              </span>
+              <span className="size-1.5 rounded-full bg-green-500 x-live-dot" />
+            </div>
+            <div className="mt-1 text-xl font-bold tabular">
+              ${(wallet?.totalBalance ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5">
+              <span className="text-[10px] text-muted-foreground">
+                {wallet?.holdingsCount ?? 0} asset{(wallet?.holdingsCount ?? 0) === 1 ? "" : "s"} held
+              </span>
+            </div>
           </div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <span className="x-bull text-xs font-medium tabular">+$1,284.21</span>
-            <span className="text-[10px] text-muted-foreground">+2.49% today</span>
+        ) : (
+          <div className="hidden md:block p-3 m-3 rounded-xl x-panel-elevated border-amber-500/20">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+              Welcome to NEXTRADE
+            </div>
+            <div className="text-sm font-medium mb-2">Sign in to start trading</div>
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => onOpenAuth("login")}
+                className="flex-1 h-8 rounded-md bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold transition-colors"
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => onOpenAuth("signup")}
+                className="flex-1 h-8 rounded-md bg-card/60 border border-border/60 text-foreground text-xs font-medium hover:bg-accent/40 transition-colors"
+              >
+                Sign Up
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto x-scroll px-2 py-2">
