@@ -14,24 +14,31 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
+  title: "Brock Exchange — Trade Crypto Smarter",
+  description:
+    "Brock Exchange is a next-generation cryptocurrency trading platform. Trade BTC, ETH, SOL, AVAX and 80+ assets with institutional-grade charts, instant settlement, and 24/7 live support.",
+  keywords: [
+    "Brock Exchange",
+    "crypto exchange",
+    "Bitcoin",
+    "Ethereum",
+    "trading terminal",
+    "binary options",
+    "crypto wallet",
+    "BTC",
+    "ETH",
+  ],
+  authors: [{ name: "Brock Exchange" }],
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "Brock Exchange — Trade Crypto Smarter",
+    description: "Institutional-grade crypto trading for everyone.",
+    siteName: "Brock Exchange",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
+    title: "Brock Exchange",
+    description: "Trade crypto smarter with Brock Exchange.",
   },
 };
 
@@ -41,9 +48,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
         {children}
         <Toaster />
