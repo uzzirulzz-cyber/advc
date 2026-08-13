@@ -295,7 +295,7 @@ export function WalletView() {
               <div className="space-y-3 mt-4">
                 <div className="p-4 rounded-lg bg-card/40 border border-border/60 space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Bank</span><span className="font-medium">Standard Chartered</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Account Name</span><span className="font-medium">Brock Exchange Ltd</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Account Name</span><span className="font-medium">NEXTRADE Ltd</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Account Number</span><span className="font-mono">01234567890</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">SWIFT/BIC</span><span className="font-mono">SCBLGB2L</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Reference</span><span className="font-mono text-amber-400">{userProfile.invitationCode}</span></div>

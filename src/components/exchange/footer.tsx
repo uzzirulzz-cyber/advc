@@ -12,14 +12,14 @@ export function Footer() {
           <div className="col-span-2">
             <div className="flex items-center gap-2.5 mb-3">
               <div className="size-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
-                <span className="text-black font-black text-sm">B</span>
+                <span className="text-black font-black text-sm">N</span>
               </div>
               <div className="text-sm font-bold tracking-tight">
-                BROCK <span className="text-amber-400">EXCHANGE</span>
+              NEX<span className="text-amber-400">TRADE</span>
               </div>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">
-              Brock Exchange is a next-generation crypto trading platform built for serious traders.
+              NEXTRADE is a next-generation crypto trading platform built for serious traders.
               Institutional-grade charts, instant settlement, and 24/7 live support — all in one terminal.
             </p>
             <div className="mt-4 flex items-center gap-3">
@@ -92,7 +92,7 @@ export function Footer() {
             </div>
           </div>
           <div className="text-[10px] text-muted-foreground tabular">
-            © 2026 Brock Exchange. All rights reserved. Crypto is volatile — trade responsibly.
+            © 2026 NEXTRADE. All rights reserved. Crypto is volatile — trade responsibly.
           </div>
         </div>
       </div>

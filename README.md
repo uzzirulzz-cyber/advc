@@ -1,8 +1,8 @@
-# Brock Exchange
+# NEXTRADE
 
 A next-generation cryptocurrency trading platform — premium dark-themed crypto exchange UI built with Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, and Framer Motion.
 
-> Rebuilt from [brockexchange.quest](https://www.brockexchange.quest/) with maximum-advanced UI/UX.
+> Originally rebuilt from [brockexchange.quest](https://www.brockexchange.quest/) with maximum-advanced UI/UX. Now branded as **NEXTRADE**.
 
 ## Features
 
@@ -101,7 +101,7 @@ bun run lint
 
 ## Database
 
-Brock Exchange runs on **PostgreSQL** (tested with [Neon](https://neon.tech) serverless Postgres) via Prisma ORM.
+NEXTRADE runs on **PostgreSQL** (tested with [Neon](https://neon.tech) serverless Postgres) via Prisma ORM.
 
 ### Schema Overview
 

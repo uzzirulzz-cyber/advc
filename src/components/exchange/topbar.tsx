@@ -54,12 +54,12 @@ export function TopBar({ onOpenSupport, onOpenNotifications, onToggleSidebar, si
         {/* Logo */}
         <div className="flex items-center gap-2.5 mr-2">
           <div className="relative size-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-[0_0_20px_rgba(247,181,0,0.4)]">
-            <span className="text-black font-black text-base">B</span>
+            <span className="text-black font-black text-base">N</span>
             <div className="absolute inset-0 rounded-lg ring-1 ring-white/20" />
           </div>
           <div className="hidden sm:block leading-tight">
             <div className="text-[15px] font-bold tracking-tight">
-              BROCK <span className="text-amber-400">EXCHANGE</span>
+              NEX<span className="text-amber-400">TRADE</span>
             </div>
             <div className="text-[9px] text-muted-foreground tracking-[0.2em] uppercase">
               Trade Smarter

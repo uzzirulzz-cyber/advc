@@ -1,4 +1,4 @@
-// Brock Exchange — static asset catalog & seed portfolio
+// NEXTRADE — static asset catalog & seed portfolio
 // All values are mock data for demonstration purposes.
 
 export interface Asset {
@@ -136,7 +136,7 @@ export interface SupportMessage {
 }
 
 export const supportSeed: SupportMessage[] = [
-  { id: "m1", sender: "agent", text: "Hi! Welcome to Brock Exchange live support. How can I help you today?", time: "14:02" },
+  { id: "m1", sender: "agent", text: "Hi! Welcome to NEXTRADE live support. How can I help you today?", time: "14:02" },
   { id: "m2", sender: "user", text: "Hi, my withdrawal is still pending. TX-9805.", time: "14:03" },
   { id: "m3", sender: "agent", text: "Let me check that for you — your withdrawal of 1,200 USDT is currently in our security queue. It should complete within the next 30 minutes.", time: "14:04" },
   { id: "m4", sender: "user", text: "Great, thank you!", time: "14:04" },
@@ -146,13 +146,13 @@ export const supportSeed: SupportMessage[] = [
 // Staff profile
 export const userProfile = {
   name: "Alex Morgan",
-  email: "alex.morgan@brockexchange.quest",
+  email: "alex.morgan@nextrade.io",
   country: "United Kingdom",
   joined: "2026-07-15",
   twoFactor: true,
   tier: "Gold Trader",
   avatarColor: "#f7b500",
-  invitationCode: "BROCK-7K3M-XQ9P",
+  invitationCode: "NEXTRADE-7K3M-XQ9P",
 };
 
 // Notifications

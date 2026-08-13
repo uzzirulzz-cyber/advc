@@ -1,4 +1,4 @@
-// Brock Exchange — Neon Postgres seed script
+// NEXTRADE — Neon Postgres seed script
 // Run with: bun run scripts/seed.ts
 //
 // Populates: Assets, demo User (Alex Morgan), KYC, Wallets, Orders, BinaryTrades,
@@ -29,7 +29,7 @@ const assets = [
 ];
 
 async function main() {
-  console.log("🌱 Seeding Brock Exchange on Neon Postgres...\n");
+  console.log("🌱 Seeding NEXTRADE on Neon Postgres...\n");
 
   // 1. Assets
   console.log(`→ Upserting ${assets.length} assets...`);
@@ -51,17 +51,17 @@ async function main() {
   // 2. Demo user
   console.log("→ Creating demo user Alex Morgan...");
   const alex = await prisma.user.upsert({
-    where: { email: "alex.morgan@brockexchange.quest" },
+    where: { email: "alex.morgan@nextrade.io" },
     update: {},
     create: {
-      email: "alex.morgan@brockexchange.quest",
+      email: "alex.morgan@nextrade.io",
       emailVerified: true,
       phone: "+441234567890",
       phoneVerified: true,
       name: "Alex Morgan",
       country: "United Kingdom",
       tier: "Gold Trader",
-      invitationCode: "BROCK-7K3M-XQ9P",
+      invitationCode: "NEXTRADE-7K3M-XQ9P",
       avatarColor: "#f7b500",
       status: "active",
       twoFactorEnabled: true,
@@ -237,11 +237,11 @@ async function main() {
   // 10. Staff user
   console.log("→ Creating staff user...");
   await prisma.staffUser.upsert({
-    where: { email: "support@brockexchange.quest" },
+    where: { email: "support@nextrade.io" },
     update: {},
     create: {
-      email: "support@brockexchange.quest",
-      name: "Brock Support",
+      email: "support@nextrade.io",
+      name: "NEXTRADE Support",
       role: "support",
       isActive: true,
       lastLoginAt: new Date(),

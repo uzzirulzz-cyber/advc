@@ -65,7 +65,7 @@ export function Dashboard({ setView }: DashboardProps) {
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
               Trade Crypto <span className="text-amber-400">Smarter</span>
               <br />
-              with Brock Exchange
+              with NEXTRADE
             </h1>
 
             <p className="mt-4 text-sm md:text-base text-muted-foreground max-w-md leading-relaxed">

@@ -77,7 +77,7 @@ export function SupportChat({ open, onClose }: SupportChatProps) {
                 <Headphones className="size-4 text-black" />
               </div>
               <div className="flex-1">
-                <div className="text-sm font-semibold">Brock Exchange Support</div>
+                <div className="text-sm font-semibold">NEXTRADE Support</div>
                 <div className="text-[10px] text-green-400 flex items-center gap-1">
                   <Circle className="size-2 fill-current" /> Online — replies in ~2 min
                 </div>

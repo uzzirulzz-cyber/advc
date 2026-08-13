@@ -76,7 +76,7 @@ export default function Home() {
                 <div className="grid md:grid-cols-3 gap-3">
                   <div className="x-panel rounded-xl p-4">
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Email Support</div>
-                    <div className="text-sm font-medium mt-1">support@brockexchange.quest</div>
+                    <div className="text-sm font-medium mt-1">support@nextrade.io</div>
                     <div className="text-[10px] text-muted-foreground mt-1">Replies within 4 hours</div>
                   </div>
                   <div className="x-panel rounded-xl p-4">

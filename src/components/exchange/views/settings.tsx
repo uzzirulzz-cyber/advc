@@ -59,7 +59,7 @@ export function SettingsView() {
             <Toggle
               icon={Lock}
               label="Anti-Phishing Code"
-              desc="Show a custom code in every email from Brock Exchange"
+              desc="Show a custom code in every email from NEXTRADE"
               checked={antiPhishing}
               onChange={setAntiPhishing}
             />

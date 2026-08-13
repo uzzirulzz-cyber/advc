@@ -96,7 +96,7 @@ export function RewardsView() {
               { label: "0.001 BTC (~$67)", cost: 6000, available: true },
               { label: "Trading fee discount (50%)", cost: 3000, available: true },
               { label: "Platinum tier upgrade", cost: 10000, available: false },
-              { label: "Exclusive Brock merch box", cost: 15000, available: false },
+              { label: "Exclusive NEXTRADE merch box", cost: 15000, available: false },
             ].map((r, i) => (
               <div key={i} className={`flex items-center gap-3 p-2.5 rounded-lg border ${r.available ? "bg-card/40 border-border/40" : "bg-card/20 border-border/20 opacity-60"}`}>
                 <Gift className={`size-4 ${r.available ? "text-amber-400" : "text-muted-foreground"}`} />
@@ -124,7 +124,7 @@ export function RewardsView() {
         <div className="grid md:grid-cols-3 gap-4">
           <div className="md:col-span-2">
             <p className="text-sm text-muted-foreground">
-              Invite friends to Brock Exchange with your exclusive invitation code. You'll earn <span className="text-amber-400 font-semibold">500 points</span> and <span className="text-amber-400 font-semibold">20% of their trading fees</span> — forever.
+              Invite friends to NEXTRADE with your exclusive invitation code. You'll earn <span className="text-amber-400 font-semibold">500 points</span> and <span className="text-amber-400 font-semibold">20% of their trading fees</span> — forever.
             </p>
             <div className="mt-3 flex items-center gap-2">
               <div className="flex-1 px-3 py-2 rounded-lg bg-card/40 border border-border/60 font-mono text-sm text-amber-400">

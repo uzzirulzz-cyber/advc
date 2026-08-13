@@ -14,11 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Brock Exchange — Trade Crypto Smarter",
+  title: "NEXTRADE — Trade Crypto Smarter",
   description:
-    "Brock Exchange is a next-generation cryptocurrency trading platform. Trade BTC, ETH, SOL, AVAX and 80+ assets with institutional-grade charts, instant settlement, and 24/7 live support.",
+    "NEXTRADE is a next-generation cryptocurrency trading platform. Trade BTC, ETH, SOL, AVAX and 80+ assets with institutional-grade charts, instant settlement, and 24/7 live support.",
   keywords: [
-    "Brock Exchange",
+    "NEXTRADE",
     "crypto exchange",
     "Bitcoin",
     "Ethereum",
@@ -28,17 +28,17 @@ export const metadata: Metadata = {
     "BTC",
     "ETH",
   ],
-  authors: [{ name: "Brock Exchange" }],
+  authors: [{ name: "NEXTRADE" }],
   openGraph: {
-    title: "Brock Exchange — Trade Crypto Smarter",
+    title: "NEXTRADE — Trade Crypto Smarter",
     description: "Institutional-grade crypto trading for everyone.",
-    siteName: "Brock Exchange",
+    siteName: "NEXTRADE",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brock Exchange",
-    description: "Trade crypto smarter with Brock Exchange.",
+    title: "NEXTRADE",
+    description: "Trade crypto smarter with NEXTRADE.",
   },
 };
 
