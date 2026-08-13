@@ -148,6 +148,21 @@ Running `bun run db:seed` populates the database with:
 
 The live UI uses a client-side price engine that simulates real-time ticks for demonstration. The seeded Postgres data is the persistent backend representation of the same portfolio/assets/history — ready to be wired into server-rendered views or API routes.
 
+## Admin Scripts
+
+Two utility scripts under `scripts/` help audit and clean up Vercel projects. Both read the API token from an environment variable — **never commit a real token**.
+
+```bash
+# List all Vercel projects and categorize them by whether they have a custom domain
+VERCEL_TOKEN=vcp_xxx python3 scripts/vercel_check_domains.py
+
+# Bulk-delete every Vercel project that has no custom/private domain
+# (reads the deletion list produced by the check script)
+VERCEL_TOKEN=vcp_xxx python3 scripts/vercel_delete.py
+```
+
+The check script writes its deletion list to `/tmp/vercel_to_delete.json`; the delete script reads from that path. Run them in that order.
+
 ## Disclaimer
 
 Cryptocurrency trading carries significant risk. Binary options in particular can result in total loss of stake. This project is a demonstration UI — trade responsibly with real platforms.

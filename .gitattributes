@@ -1,0 +1,26 @@
+# Normalize file modes — never let files become executable by accident.
+# This prevents mode-only diffs (100644 -> 100755) caused by filesystems
+# that lose or alter the executable bit (e.g. when copying across volumes,
+# or after git filter-branch operations).
+
+* text=auto eol=lf
+
+# Default all files to non-executable
+* -text !eol
+* mode=0644
+
+# Explicitly mark these as executable
+*.sh       mode=0755
+.zscripts/*.sh  mode=0755
+scripts/*.sh    mode=0755
+
+# Binary files — no EOL normalization
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.db   binary
