@@ -5,11 +5,15 @@ Projects with ONLY the default .vercel.app subdomain → candidates for deletion
 Projects with ANY custom domain → SKIP.
 """
 import json
+import os
 import urllib.request
 import urllib.error
 import time
 
-TOKEN = "VERCEL_TOKEN_REDACTED"
+# Read token from env var — NEVER hardcode in this file
+TOKEN = os.environ.get("VERCEL_TOKEN")
+if not TOKEN:
+    raise SystemExit("ERROR: set VERCEL_TOKEN env var before running this script")
 HEADERS = {"Authorization": f"Bearer {TOKEN}", "Accept": "application/json"}
 
 def api_get(url):
