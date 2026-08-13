@@ -89,6 +89,9 @@ model KycVerification {
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([level])
+  @@index([identityVerified, addressVerified])
+  @@index([submittedAt])
+  @@index([reviewedAt])
 }
 
 // ============ Assets & Markets ============
@@ -248,6 +251,7 @@ model Transaction {
 
   @@index([userId, status])
   @@index([type, status])
+  @@index([status])
   @@index([txHash])
   @@index([initiatedAt])
 }
@@ -312,6 +316,7 @@ model StaffUser {
   updatedAt    DateTime @updatedAt
 
   @@index([role])
+  @@index([isActive, role])
 }
 
 model SupportThread {

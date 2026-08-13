@@ -13,6 +13,7 @@ import {
   Sparkles,
   Shield,
   Gift,
+  ShieldCheck,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
@@ -29,7 +30,8 @@ export type ViewKey =
   | "binary"
   | "rewards"
   | "support"
-  | "settings";
+  | "settings"
+  | "admin";
 
 interface SidebarProps {
   view: ViewKey;
@@ -49,6 +51,7 @@ const navItems: { key: ViewKey; label: string; icon: typeof LayoutDashboard; bad
   { key: "rewards", label: "Rewards", icon: Trophy },
   { key: "support", label: "Support", icon: LifeBuoy },
   { key: "settings", label: "Settings", icon: Settings },
+  { key: "admin", label: "Admin", icon: ShieldCheck },
 ];
 
 export function Sidebar({ view, setView, open, onClose, onOpenAuth }: SidebarProps) {

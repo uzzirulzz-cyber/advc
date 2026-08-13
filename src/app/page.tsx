@@ -13,6 +13,7 @@ import { WalletView } from "@/components/exchange/views/wallet";
 import { BinaryView } from "@/components/exchange/views/binary";
 import { RewardsView } from "@/components/exchange/views/rewards";
 import { SettingsView } from "@/components/exchange/views/settings";
+import { AdminView } from "@/components/exchange/views/admin";
 import { SupportChat } from "@/components/exchange/support-chat";
 import { NotificationsPanel } from "@/components/exchange/notifications-panel";
 import { PairProvider } from "@/components/exchange/price-engine";
@@ -34,7 +35,7 @@ function AppContent() {
   };
 
   // Views that require authentication
-  const requiresAuth = ["portfolio", "wallet", "rewards", "settings"].includes(view);
+  const requiresAuth = ["portfolio", "wallet", "rewards", "settings", "admin"].includes(view);
   const showAuthGate = requiresAuth && !user;
 
   return (
@@ -114,6 +115,7 @@ function AppContent() {
                 </div>
               )}
               {view === "settings" && <SettingsView onOpenAuth={openAuth} />}
+              {view === "admin" && <AdminView />}
             </>
           )}
         </main>
